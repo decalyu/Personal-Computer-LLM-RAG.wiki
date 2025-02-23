@@ -63,13 +63,21 @@ import torch
 ### 🧠 Step 4: Load a Pre-Trained RAG Model Without Authentication
 ```python
 # Load RAG model and retriever without requiring Hugging Face authentication
-tokenizer = RagTokenizer.from_pretrained("facebook/rag-sequence-nq", use_auth_token=False)
+tokenizer = RagTokenizer.from_pretrained(
+    "facebook/rag-sequence-nq",
+    question_encoder_tokenizer="facebook/dpr-question_encoder-single-nq-base",
+    generator_tokenizer="facebook/bart-large",
+    use_auth_token=False
+)
 retriever = RagRetriever.from_pretrained(
     "facebook/rag-sequence-nq",
     index_name="legacy",
-    use_dummy_dataset=True  # Skip downloading FAISS index
+    use_dummy_dataset=True  # Ensure FAISS index is not downloaded
 )
-model = RagSequenceForGeneration.from_pretrained("facebook/rag-sequence-nq", use_auth_token=False)
+model = RagSequenceForGeneration.from_pretrained(
+    "facebook/rag-sequence-nq",
+    use_auth_token=False
+)
 ```
 ▶ Click **Run (🏎️)** to load the pre-trained RAG model.
 
@@ -112,6 +120,7 @@ print("Generated Answer:", generated_text)
 ### 🌟 Next Workshop: Exploring Advanced RAG Techniques and Fine-Tuning Models! 🤖  
 
 Keep learning AI, and see you at the next workshop! 🚀
+
 
 
 
