@@ -68,8 +68,15 @@ tokenizer = RagTokenizer.from_pretrained(
     question_encoder_tokenizer="facebook/dpr-question_encoder-single-nq-base",
     generator_tokenizer="facebook/bart-large"
 )
-retriever = RagRetriever.from_pretrained("facebook/rag-sequence-nq", index_name="legacy", use_dummy_dataset=True)
-model = RagSequenceForGeneration.from_pretrained("facebook/rag-sequence-nq", use_auth_token=False)
+retriever = RagRetriever.from_pretrained(
+    "facebook/rag-sequence-nq",
+    index_name="legacy",
+    use_dummy_dataset=True  # Skip downloading FAISS index
+)
+model = RagSequenceForGeneration.from_pretrained(
+    "facebook/rag-sequence-nq",
+    use_auth_token=False  # Bypass Hugging Face authentication
+)
 ```
 ▶ Click **Run (🏎️)** to load the pre-trained RAG model.
 
@@ -87,8 +94,12 @@ retrieved_docs = retriever(input_dict['input_ids'])
 ### 🌟 Step 6: Generate a Response Using the Retrieved Documents
 ```python
 # Generate the response based on the retrieved documents
-generated_output = model.generate(input_ids=input_dict['input_ids'], context_input_ids=retrieved_docs['context_input_ids'])
+generated_output = model.generate(
+    input_ids=input_dict['input_ids'],
+    context_input_ids=retrieved_docs['context_input_ids']
+)
 generated_text = tokenizer.decode(generated_output[0], skip_special_tokens=True)
+
 print("Generated Answer:", generated_text)
 ```
 ▶ Click **Run (🏎️)** to generate a response based on the retrieved documents.
