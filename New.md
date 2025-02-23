@@ -60,10 +60,14 @@ import torch
 ```
 ▶ Click **Run (🏎️)** to import the libraries.
 
-### 🧠 Step 4: Load a Pre-Trained RAG Model (Bypassing Authentication)
+### 🧠 Step 4: Load a Pre-Trained RAG Model (Bypassing Authentication & Fixing Tokenizer Mismatch)
 ```python
 # Load RAG model and retriever without requiring Hugging Face authentication
-tokenizer = RagTokenizer.from_pretrained("facebook/rag-sequence-nq", use_auth_token=False)
+tokenizer = RagTokenizer.from_pretrained(
+    "facebook/rag-sequence-nq",
+    question_encoder_tokenizer="facebook/dpr-question_encoder-single-nq-base",
+    generator_tokenizer="facebook/bart-large"
+)
 retriever = RagRetriever.from_pretrained("facebook/rag-sequence-nq", index_name="legacy", use_dummy_dataset=True)
 model = RagSequenceForGeneration.from_pretrained("facebook/rag-sequence-nq", use_auth_token=False)
 ```
@@ -104,3 +108,4 @@ print("Generated Answer:", generated_text)
 ### 🌟 Next Workshop: Exploring Advanced RAG Techniques and Fine-Tuning Models! 🤖  
 
 Keep learning AI, and see you at the next workshop! 🚀
+
