@@ -85,7 +85,8 @@ tokenizer = RagTokenizer.from_pretrained(
 )
 retriever = RagRetriever.from_pretrained(
     "facebook/rag-sequence-nq",
-    index_name="legacy"
+    index_name="legacy",
+    use_dummy_dataset=True  # Ensure FAISS index is not downloaded
 )
 model = RagSequenceForGeneration.from_pretrained(
     "facebook/rag-sequence-nq"
