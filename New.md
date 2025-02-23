@@ -60,28 +60,40 @@ import torch
 ```
 ▶ Click **Run (🏎️)** to import the libraries.
 
-### 🧠 Step 4: Load a Pre-Trained RAG Model Without Authentication
+### 🔐 Step 4: Create a Free Hugging Face Account
+To access certain models and datasets, you may need a **free Hugging Face account**.
+
+1. Go to [Hugging Face Sign-Up Page](https://huggingface.co/join)
+2. Create a free account
+3. Go to [Access Tokens](https://huggingface.co/settings/tokens) and create a new token
+4. Copy the token and **log in within your notebook**:
+   ```python
+   from huggingface_hub import notebook_login
+   notebook_login()
+   ```
+5. Paste your token when prompted.
+
+---
+
+### 🧠 Step 5: Load a Pre-Trained RAG Model
 ```python
-# Load RAG model and retriever without requiring Hugging Face authentication
+# Load RAG model and retriever with authentication
 tokenizer = RagTokenizer.from_pretrained(
     "facebook/rag-sequence-nq",
     question_encoder_tokenizer="facebook/dpr-question_encoder-single-nq-base",
-    generator_tokenizer="facebook/bart-large",
-    use_auth_token=False
+    generator_tokenizer="facebook/bart-large"
 )
 retriever = RagRetriever.from_pretrained(
     "facebook/rag-sequence-nq",
-    index_name="legacy",
-    use_dummy_dataset=True  # Ensure FAISS index is not downloaded
+    index_name="legacy"
 )
 model = RagSequenceForGeneration.from_pretrained(
-    "facebook/rag-sequence-nq",
-    use_auth_token=False
+    "facebook/rag-sequence-nq"
 )
 ```
 ▶ Click **Run (🏎️)** to load the pre-trained RAG model.
 
-### 🔍 Step 5: Prepare a Query and Retrieve Information
+### 🔍 Step 6: Prepare a Query and Retrieve Information
 ```python
 # Define the query
 query = "What is the process of photosynthesis?"
@@ -92,7 +104,7 @@ retrieved_docs = retriever(input_dict['input_ids'])
 ```
 ▶ Click **Run (🏎️)** to retrieve documents related to the query.
 
-### 🌟 Step 6: Generate a Response Using the Retrieved Documents
+### 🌟 Step 7: Generate a Response Using the Retrieved Documents
 ```python
 # Generate the response based on the retrieved documents
 generated_output = model.generate(
