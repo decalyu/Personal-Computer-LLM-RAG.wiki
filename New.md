@@ -60,7 +60,7 @@ import torch
 ```
 ▶ Click **Run (🏎️)** to import the libraries.
 
-### 🧠 Step 4: Load a Pre-Trained RAG Model (Bypassing Authentication & Fixing Tokenizer Mismatch)
+### 🧠 Step 4: Load a Pre-Trained RAG Model Without Authentication
 ```python
 # Load RAG model and retriever without requiring Hugging Face authentication
 tokenizer = RagTokenizer.from_pretrained(
@@ -119,4 +119,6 @@ print("Generated Answer:", generated_text)
 ### 🌟 Next Workshop: Exploring Advanced RAG Techniques and Fine-Tuning Models! 🤖  
 
 Keep learning AI, and see you at the next workshop! 🚀
+
+
 
