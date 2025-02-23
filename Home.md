@@ -51,14 +51,14 @@ This approach allows the model to answer more complex questions by **retrieving 
 ```bash
 !pip install transformers faiss-cpu  # Install Hugging Face and FAISS for RAG
 ```
-▶ Click **Run (🏎️)** to install the libraries.
+▶ Click **Run (▶)** to install the libraries.
 
 ### 📚 Step 3: Import Required Libraries
 ```python
 from transformers import pipeline, RagTokenizer, RagRetriever, RagSequenceForGeneration
 import faiss
 ```
-▶ Click **Run (🏎️)** to import the libraries.
+▶ Click **Run (▶)** to import the libraries.
 
 ### 🧠 Step 4: Load a Pre-Trained RAG Model
 ```python
@@ -67,7 +67,7 @@ tokenizer = RagTokenizer.from_pretrained("facebook/rag-sequence-nq")
 retriever = RagRetriever.from_pretrained("facebook/rag-sequence-nq", index_name="legacy")
 model = RagSequenceForGeneration.from_pretrained("facebook/rag-sequence-nq")
 ```
-▶ Click **Run (🏎️)** to load the pre-trained RAG model.
+▶ Click **Run (▶)** to load the pre-trained RAG model.
 
 ### 🔍 Step 5: Prepare a Query and Retrieve Information
 ```python
@@ -78,7 +78,7 @@ query = "What is the process of photosynthesis?"
 input_dict = tokenizer.prepare_seq2seq_batch(query, return_tensors="pt")
 retrieved_docs = retriever(input_dict['input_ids'], return_tensors="pt")
 ```
-▶ Click **Run (🏎️)** to retrieve documents related to the query.
+▶ Click **Run (▶)** to retrieve documents related to the query.
 
 ### 🌟 Step 6: Generate a Response Using the Retrieved Documents
 ```python
@@ -87,7 +87,7 @@ generated_output = model.generate(input_ids=input_dict['input_ids'], context_inp
 generated_text = tokenizer.decode(generated_output[0], skip_special_tokens=True)
 print("Generated Answer:", generated_text)
 ```
-▶ Click **Run (🏎️)** to generate a response based on the retrieved documents.
+▶ Click **Run (▶)** to generate a response based on the retrieved documents.
 
 ### 📌 Expected Output:
 - The model should generate a **relevant and coherent answer** about the process of photosynthesis based on the retrieved information.
@@ -97,6 +97,7 @@ print("Generated Answer:", generated_text)
 ## 🎯 4. Wrap-Up & Next Steps
 
 🎉 Congratulations! You learned how to:
+
 ✅ Use a **Large Language Model (LLM)** for text generation.  
 ✅ Implement **Retrieval-Augmented Generation (RAG)** to improve text generation.  
 ✅ Use **Hugging Face** for easy access to pre-trained models and retrieval systems.  
