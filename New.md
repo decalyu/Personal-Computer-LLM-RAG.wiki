@@ -49,50 +49,62 @@ This approach allows the model to answer more complex questions by **retrieving 
 
 ### 📂 Step 2: Install the Hugging Face Library
 ```bash
-!pip install transformers faiss-cpu datasets  # Install Hugging Face, FAISS, and datasets
+!pip install transformers faiss-cpu datasets huggingface_hub
 ```
-▶ Click **Run (🏎️)** to install the libraries.
+▶ Click **Run (🏎️)** to install the necessary libraries.
 
-### 📚 Step 3: Import Required Libraries
-```python
-from transformers import RagTokenizer, RagRetriever, RagSequenceForGeneration
-import torch
-```
-▶ Click **Run (🏎️)** to import the libraries.
-
-### 🔐 Step 4: Create a Free Hugging Face Account
+### 🔐 Step 3: Create a Free Hugging Face Account & Login
 To access certain models and datasets, you may need a **free Hugging Face account**.
+1. Go to [Hugging Face Sign-Up Page](https://huggingface.co/join) to create an account.
+2. Go to [Access Tokens](https://huggingface.co/settings/tokens) and create a new token (role: `read`).
+3. Copy your token and log in within your notebook:
 
-1. Go to [Hugging Face Sign-Up Page](https://huggingface.co/join)
-2. Create a free account
-3. Go to [Access Tokens](https://huggingface.co/settings/tokens) and create a new token
-4. Copy the token and **log in within your notebook**:
-   ```python
-   from huggingface_hub import notebook_login
-   notebook_login()
-   ```
-5. Paste your token when prompted.
-
----
-
-### 🧠 Step 5: Load a Pre-Trained RAG Model
 ```python
-# Load RAG model and retriever with authentication
+from huggingface_hub import notebook_login
+notebook_login()  # Paste your token when prompted.
+```
+
+### 📚 Step 4: Import Required Libraries
+```python
+import torch
+from transformers import (
+    RagTokenizer,
+    RagRetriever,
+    RagSequenceForGeneration,
+)
+```
+▶ Click **Run (🏎️)**.
+
+### 🧠 Step 5: Load a Pre-Trained RAG Model (Stable Code)
+
+```python
+# Use your Hugging Face token to download RAG + FAISS data.
+
+# 1. Load the RAG tokenizer
+#    Specify question_encoder_tokenizer & generator_tokenizer to reduce mismatch warnings.
 tokenizer = RagTokenizer.from_pretrained(
     "facebook/rag-sequence-nq",
     question_encoder_tokenizer="facebook/dpr-question_encoder-single-nq-base",
-    generator_tokenizer="facebook/bart-large"
+    generator_tokenizer="facebook/bart-large",
+    use_auth_token=True
 )
+
+# 2. Load the RagRetriever
 retriever = RagRetriever.from_pretrained(
     "facebook/rag-sequence-nq",
     index_name="legacy",
-    use_dummy_dataset=True  # Ensure FAISS index is not downloaded
+    use_auth_token=True
 )
+
+# 3. Load the RagSequenceForGeneration
 model = RagSequenceForGeneration.from_pretrained(
-    "facebook/rag-sequence-nq"
+    "facebook/rag-sequence-nq",
+    use_auth_token=True
 )
 ```
 ▶ Click **Run (🏎️)** to load the pre-trained RAG model.
+
+**Note**: If you see a license prompt or 403 error, go to the model or dataset page on Hugging Face and click **“Agree and Access”**.
 
 ### 🔍 Step 6: Prepare a Query and Retrieve Information
 ```python
@@ -102,6 +114,8 @@ query = "What is the process of photosynthesis?"
 # Tokenize the query and retrieve relevant documents
 input_dict = tokenizer.prepare_seq2seq_batch(query, return_tensors="pt")
 retrieved_docs = retriever(input_dict['input_ids'])
+
+print("Retrieved documents:", retrieved_docs)
 ```
 ▶ Click **Run (🏎️)** to retrieve documents related to the query.
 
@@ -126,9 +140,10 @@ print("Generated Answer:", generated_text)
 ## 🎯 4. Wrap-Up & Next Steps
 
 🎉 Congratulations! You learned how to:
+
 ✅ Use a **Large Language Model (LLM)** for text generation.  
 ✅ Implement **Retrieval-Augmented Generation (RAG)** to improve text generation.  
-✅ Use **Hugging Face** for easy access to pre-trained models and retrieval systems.  
+✅ Use **Hugging Face** (with your free token) to access pre-trained models and retrieval systems.  
 
 ### 🌟 Next Workshop: Exploring Advanced RAG Techniques and Fine-Tuning Models! 🤖  
 
