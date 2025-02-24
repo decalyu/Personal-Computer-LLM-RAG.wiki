@@ -4,14 +4,14 @@
 
 🤖 **Understand the basics of Large Language Models (LLMs)** and how **Retrieval-Augmented Generation (RAG)** enhances LLMs for tasks like text generation and answering complex queries. You will learn to use LLMs in combination with a retrieval system to improve performance. No prior experience needed—just bring your curiosity! 🚀
 
-## 🛠️ What You Will Learn 🧠🌟
+## 🔧 What You Will Learn 🧠🌟
 
 ✅ What are **Large Language Models (LLMs)?**\
 ✅ What is **Retrieval-Augmented Generation (RAG)?**\
 ✅ How LLMs and RAG work together to improve performance\
-✅ How to use **RAG with Hugging Face** to enhance text generation\
-✅ Hands-on coding with **Google Colab and Hugging Face**\
-✅ Introduction to **Vector Databases** for efficient retrieval
+✅ How to use **RAG with Sentence Transformers** to enhance text generation\
+✅ Hands-on coding with **Google Colab**\
+✅ Introduction to **FAISS for efficient retrieval**
 
 ---
 
@@ -40,7 +40,7 @@ This approach allows the model to answer more complex questions by **retrieving 
 
 ### 🔍 Example:
 
-- Suppose you want to ask a question about a specific scientific concept. Using RAG, the model can retrieve relevant scientific papers from a database and then generate an informed response, making it more accurate and reliable.
+- Suppose you want to ask a question about a specific scientific concept. Using RAG, the model can retrieve relevant information from a document database and then generate an informed response, making it more accurate and reliable.
 
 ---
 
@@ -51,67 +51,107 @@ This approach allows the model to answer more complex questions by **retrieving 
 1. Open your browser and go to [Google Colab](https://colab.research.google.com/).
 2. Click **+ New notebook**.
 
-### 📚 Step 2: Install the Hugging Face Library
+### 📂 Step 2: Install Dependencies
 
 ```bash
-!pip install transformers faiss-cpu chromadb datasets  # Install Hugging Face, FAISS, ChromaDB, and Datasets for RAG
+!pip install -q transformers sentence-transformers faiss-cpu
 ```
 
-🤗 Click **Run (▶)** to install the libraries.
+▶ Click **Run (▶️)** to install the necessary libraries.
 
 ### 📚 Step 3: Import Required Libraries
 
 ```python
-from transformers import pipeline, RagTokenizer, RagRetriever, RagSequenceForGeneration
+from transformers import pipeline
+from sentence_transformers import SentenceTransformer
 import faiss
-import chromadb
-import torch
-import datasets
+import numpy as np
 ```
 
-🤗 Click **Run (▶)** to import the libraries.
+▶ Click **Run (▶️)**.
 
-### 🧠 Step 4: Load a Pre-Trained RAG Model Without External Dataset
+### 🧠 Step 4: Load a Simple Question-Answering Model
 
 ```python
-# Load RAG model with dummy dataset to avoid external dataset issues
-tokenizer = RagTokenizer.from_pretrained("facebook/rag-token-base")
-retriever = RagRetriever.from_pretrained("facebook/rag-token-base", use_dummy_dataset=True)
-model = RagSequenceForGeneration.from_pretrained("facebook/rag-token-base")
+qa_pipeline = pipeline("question-answering", model="distilbert-base-uncased-distilled-squad")
 ```
 
-🤗 Click **Run (▶)** to load the pre-trained RAG model.
+▶ Click **Run (▶️)**.
 
-### 🔍 Step 5: Prepare a Query and Retrieve Information
+### 📂 Step 5: Create a Small Knowledge Base
 
 ```python
-# Define the query
-query = "What is the process of photosynthesis?"
-
-# Tokenize the query using the updated method
-input_dict = tokenizer(query, return_tensors="pt")
-
-# Retrieve relevant documents
-question_hidden_states = model.question_encoder(input_dict['input_ids'], return_dict=True).pooler_output
-retrieved_docs = retriever(input_ids=input_dict['input_ids'], question_hidden_states=question_hidden_states)
+documents = [
+    "🌱 Photosynthesis is the process plants use to convert sunlight into energy. This occurs in the chloroplasts of plant cells, where chlorophyll absorbs sunlight to drive the production of glucose and oxygen.",
+    "🌍 The capital of France is Paris. Paris, also known as the City of Light, is not only the capital but also the most populous city in France. It is famous for its historical landmarks such as the Eiffel Tower and the Louvre Museum, and it serves as a global center for art, fashion, gastronomy, and culture.",
+    "🏯 The Great Wall of China is over 13,000 miles long. Built over several dynasties, it was constructed to protect against invasions and regulate trade along the Silk Road. The wall stands as a testament to China's historical military strength and engineering prowess."
+]
 ```
 
-🤗 Click **Run (▶)** to retrieve documents related to the query.
+▶ Click **Run (▶️)**.
 
-### 🌟 Step 6: Generate a Response Using the Retrieved Documents
+### 🔍 Step 6: Implement the Retrieval System
 
 ```python
-# Generate the response based on the retrieved documents
-generated_output = model.generate(input_ids=input_dict['input_ids'], context_input_ids=retrieved_docs['context_input_ids'])
-generated_text = tokenizer.decode(generated_output[0], skip_special_tokens=True)
-print("Generated Answer:", generated_text)
+def retrieve(query):
+    model = SentenceTransformer('all-MiniLM-L6-v2')
+    doc_embeddings = model.encode(documents)
+    query_embedding = model.encode([query])
+    index = faiss.IndexFlatL2(doc_embeddings.shape[1])
+    index.add(doc_embeddings)
+    distances, indices = index.search(query_embedding, k=1)
+    return documents[indices[0][0]]
 ```
 
-🤗 Click **Run (▶)** to generate a response based on the retrieved documents.
+▶ Click **Run (▶️)**.
+
+### 📂 Step 7: Perform Document Retrieval
+
+```python
+query1 = "How do plants get energy?"
+retrieved_text1 = retrieve(query1)
+print("🌱 Retrieved Document:", retrieved_text1)
+
+query2 = "How long is the Great Wall of China?"
+retrieved_text2 = retrieve(query2)
+print("🏯 Retrieved Document:", retrieved_text2)
+
+query3 = "What is the capital of France?"
+retrieved_text3 = retrieve(query3)
+print("🌍 Retrieved Document:", retrieved_text3)
+```
+
+▶ Click **Run (▶️)**.
+
+
+### 💡 Step 8: Generate an Answer Using the Retrieved Document
+
+```python
+answer1 = qa_pipeline(question=query1, context=retrieved_text1)
+print("🌱 Generated Answer:", answer1['answer'])
+
+answer2 = qa_pipeline(question=query2, context=retrieved_text2)
+print("🏯 Generated Answer:", answer2['answer'])
+
+answer3 = qa_pipeline(question=query3, context=retrieved_text3)
+print("🌍 Generated Answer:", answer3['answer'])
+```
+
+▶ Click **Run (▶️)**.
 
 ### 📌 Expected Output:
 
-- The model should generate a **relevant and coherent answer** about the process of photosynthesis based on the retrieved information.
+```
+🌱 Generated Answer: sunlight
+🌱 Retrieved Document: Photosynthesis is the process plants use to convert sunlight into energy. This occurs in the chloroplasts of plant cells, where chlorophyll absorbs sunlight to drive the production of glucose and oxygen.
+
+🏯 Generated Answer: over 13,000 miles long
+🏯 Retrieved Document: The Great Wall of China is over 13,000 miles long. Built over several dynasties, it was constructed to protect against invasions and regulate trade along the Silk Road.
+
+🌍 Generated Answer: Paris
+🌍 Retrieved Document: The capital of France is Paris. Paris, also known as the City of Light, is not only the capital but also the most populous city in France.
+
+```
 
 ---
 
@@ -120,15 +160,11 @@ print("Generated Answer:", generated_text)
 🎉 Congratulations! You learned how to:
 
 ✅ Use a **Large Language Model (LLM)** for text generation.\
-✅ Implement **Retrieval-Augmented Generation (RAG)** to improve text generation.\
-✅ Use **Hugging Face** for easy access to pre-trained models and retrieval systems.
+✅ Implement **Retrieval-Augmented Generation (RAG)** with **sentence-transformers and FAISS**.\
+✅ Retrieve relevant documents and generate context-aware responses.
 
 ### 🌟 Next Workshop: Exploring Advanced RAG Techniques and Fine-Tuning Models! 🤖
 
 Keep learning AI, and see you at the next workshop! 🚀
-
-
-
-
 
 
