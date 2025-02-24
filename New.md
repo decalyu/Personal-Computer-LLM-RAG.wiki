@@ -6,12 +6,12 @@
 
 ## 🛠️ What You Will Learn 🧠🌟
 
-✅ What are **Large Language Models (LLMs)?**  
-✅ What is **Retrieval-Augmented Generation (RAG)?**  
-✅ How LLMs and RAG work together to improve performance  
-✅ How to use **RAG with Hugging Face** to enhance text generation  
-✅ Hands-on coding with **Google Colab and Hugging Face**  
-✅ Introduction to **Vector Databases** for efficient retrieval  
+✅ What are **Large Language Models (LLMs)?**\
+✅ What is **Retrieval-Augmented Generation (RAG)?**\
+✅ How LLMs and RAG work together to improve performance\
+✅ How to use **RAG with Hugging Face** to enhance text generation\
+✅ Hands-on coding with **Google Colab and Hugging Face**\
+✅ Introduction to **Vector Databases** for efficient retrieval
 
 ---
 
@@ -20,9 +20,11 @@
 A **Large Language Model (LLM)** is a type of machine learning model that is trained on massive amounts of text data and designed to understand and generate human-like text. LLMs can be used for tasks like text generation, question answering, and translation.
 
 ### 🔍 Example:
+
 - LLMs can help you write an essay, generate creative text, or even answer questions based on a specific context.
 
 ### 📌 Real-World Example:
+
 - **Chatbots** like Siri or Google Assistant are powered by LLMs to respond to your questions and understand your speech.
 
 ---
@@ -37,6 +39,7 @@ A **Large Language Model (LLM)** is a type of machine learning model that is tra
 This approach allows the model to answer more complex questions by **retrieving relevant data before generating an answer**, rather than relying only on the model's prior knowledge.
 
 ### 🔍 Example:
+
 - Suppose you want to ask a question about a specific scientific concept. Using RAG, the model can retrieve relevant scientific papers from a database and then generate an informed response, making it more accurate and reliable.
 
 ---
@@ -44,52 +47,70 @@ This approach allows the model to answer more complex questions by **retrieving 
 ## 🛠️ 3. Hands-on: Using LLM and RAG for Text Generation
 
 ### 🚀 Step 1: Open Google Colab
+
 1. Open your browser and go to [Google Colab](https://colab.research.google.com/).
 2. Click **+ New notebook**.
 
 ### 📚 Step 2: Install the Hugging Face Library
+
 ```bash
-!pip install transformers faiss-cpu  # Install Hugging Face and FAISS for RAG
+!pip install transformers faiss-cpu chromadb datasets  # Install Hugging Face, FAISS, ChromaDB, and Datasets for RAG
 ```
+
 🤗 Click **Run (▶)** to install the libraries.
 
 ### 📚 Step 3: Import Required Libraries
+
 ```python
 from transformers import pipeline, RagTokenizer, RagRetriever, RagSequenceForGeneration
 import faiss
+import chromadb
+import torch
+import datasets
 ```
+
 🤗 Click **Run (▶)** to import the libraries.
 
-### 🧠 Step 4: Load a Pre-Trained RAG Model
+### 🧠 Step 4: Load a Pre-Trained RAG Model Without External Dataset
+
 ```python
-# Load RAG model and retriever with the token-based model
+# Load RAG model with dummy dataset to avoid external dataset issues
 tokenizer = RagTokenizer.from_pretrained("facebook/rag-token-base")
-retriever = RagRetriever.from_pretrained("facebook/rag-token-base", index_name="legacy")
+retriever = RagRetriever.from_pretrained("facebook/rag-token-base", use_dummy_dataset=True)
 model = RagSequenceForGeneration.from_pretrained("facebook/rag-token-base")
 ```
+
 🤗 Click **Run (▶)** to load the pre-trained RAG model.
 
 ### 🔍 Step 5: Prepare a Query and Retrieve Information
+
 ```python
 # Define the query
 query = "What is the process of photosynthesis?"
 
-# Tokenize the query and retrieve relevant documents
-input_dict = tokenizer.prepare_seq2seq_batch(query, return_tensors="pt")
-retrieved_docs = retriever(input_dict['input_ids'], return_tensors="pt")
+# Tokenize the query using the updated method
+input_dict = tokenizer(query, return_tensors="pt")
+
+# Retrieve relevant documents
+question_hidden_states = model.question_encoder(input_dict['input_ids'], return_dict=True).pooler_output
+retrieved_docs = retriever(input_ids=input_dict['input_ids'], question_hidden_states=question_hidden_states)
 ```
+
 🤗 Click **Run (▶)** to retrieve documents related to the query.
 
 ### 🌟 Step 6: Generate a Response Using the Retrieved Documents
+
 ```python
 # Generate the response based on the retrieved documents
 generated_output = model.generate(input_ids=input_dict['input_ids'], context_input_ids=retrieved_docs['context_input_ids'])
 generated_text = tokenizer.decode(generated_output[0], skip_special_tokens=True)
 print("Generated Answer:", generated_text)
 ```
+
 🤗 Click **Run (▶)** to generate a response based on the retrieved documents.
 
 ### 📌 Expected Output:
+
 - The model should generate a **relevant and coherent answer** about the process of photosynthesis based on the retrieved information.
 
 ---
@@ -98,13 +119,15 @@ print("Generated Answer:", generated_text)
 
 🎉 Congratulations! You learned how to:
 
-✅ Use a **Large Language Model (LLM)** for text generation.  
-✅ Implement **Retrieval-Augmented Generation (RAG)** to improve text generation.  
-✅ Use **Hugging Face** for easy access to pre-trained models and retrieval systems.  
+✅ Use a **Large Language Model (LLM)** for text generation.\
+✅ Implement **Retrieval-Augmented Generation (RAG)** to improve text generation.\
+✅ Use **Hugging Face** for easy access to pre-trained models and retrieval systems.
 
-### 🌟 Next Workshop: Exploring Advanced RAG Techniques and Fine-Tuning Models! 🤖  
+### 🌟 Next Workshop: Exploring Advanced RAG Techniques and Fine-Tuning Models! 🤖
 
 Keep learning AI, and see you at the next workshop! 🚀
+
+
 
 
 
