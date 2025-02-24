@@ -6,103 +6,165 @@
 
 ## 🔧 What You Will Learn 🧠🌟
 
-✅ What are **Large Language Models (LLMs)?**  
-✅ What is **Retrieval-Augmented Generation (RAG)?**  
-✅ How LLMs and RAG work together to improve performance  
-✅ How to use **RAG with Hugging Face** to enhance text generation  
-✅ Hands-on coding with **Google Colab and Hugging Face**  
-✅ Introduction to **Vector Databases** for efficient retrieval  
+✅ What are **Large Language Models (LLMs)?**\
+✅ What is **Retrieval-Augmented Generation (RAG)?**\
+✅ How LLMs and RAG work together to improve performance\
+✅ How to use **RAG with Sentence Transformers** to enhance text generation\
+✅ Hands-on coding with **Google Colab**\
+✅ Introduction to **FAISS for efficient retrieval**
 
 ---
 
 ## 🤖 1. What is a Large Language Model (LLM)?
 
-A **Large Language Model (LLM)** is a type of machine learning model that is trained on massive amounts of text data and designed to understand and generate human-like text. LLMs can be used for tasks like text generation, question answering, and translation.
+A **Large Language Model (LLM)** is a machine learning model trained on vast amounts of text data. It can generate human-like text and assist in various tasks such as writing, translation, and answering questions.
 
 ### 🔍 Example:
-- LLMs can help you write an essay, generate creative text, or even answer questions based on a specific context.
+
+- LLMs can help with writing assignments, generating creative content, and answering complex questions based on context.
 
 ### 📌 Real-World Example:
-- **Chatbots** like Siri or Google Assistant are powered by LLMs to respond to your questions and understand your speech.
+
+- **Chatbots** like Siri or Google Assistant use LLMs to understand and respond to users effectively.
 
 ---
 
 ## 🛠️ 2. What is Retrieval-Augmented Generation (RAG)?
 
-**Retrieval-Augmented Generation (RAG)** is a technique that combines two key components: **retrieval** and **generation**.
+**Retrieval-Augmented Generation (RAG)** improves LLMs by integrating external knowledge retrieval before generating a response.
 
-- **Retrieval** refers to pulling relevant information from a large database or knowledge base.
-- **Generation** refers to using this retrieved information to generate a coherent and relevant response using an LLM.
-
-This approach allows the model to answer more complex questions by **retrieving relevant data before generating an answer**, rather than relying only on the model's prior knowledge.
+- **Retrieval**: Fetching relevant information from a database.
+- **Generation**: Using this information to generate a more accurate and context-aware response.
 
 ### 🔍 Example:
-- Suppose you want to ask a question about a specific scientific concept. Using RAG, the model can retrieve relevant scientific papers from a database and then generate an informed response, making it more accurate and reliable.
+
+- Instead of relying solely on prior training, a RAG-based system retrieves the latest research papers before answering a scientific question.
 
 ---
 
 ## 🛠️ 3. Hands-on: Using LLM and RAG for Text Generation
 
 ### 🚀 Step 1: Open Google Colab
-1. Open your browser and go to [Google Colab](https://colab.research.google.com/).
+
+1. Go to [Google Colab](https://colab.research.google.com/).
 2. Click **+ New notebook**.
 
-### 📂 Step 2: Install the Hugging Face Library
+### 📂 Step 2: Install Dependencies
+
 ```bash
-!pip install transformers faiss-cpu  # Install Hugging Face and FAISS for RAG
+!pip install -q transformers sentence-transformers faiss-cpu  # Install necessary packages for NLP and retrieval
 ```
-▶ Click **Run (▶)** to install the libraries.
+
+▶ Click **Run (▶️)** to install the libraries.
 
 ### 📚 Step 3: Import Required Libraries
+
 ```python
-from transformers import pipeline, RagTokenizer, RagRetriever, RagSequenceForGeneration
-import faiss
+from transformers import pipeline  # Load a pre-trained model for answering questions
+from sentence_transformers import SentenceTransformer  # Model for comparing text similarity
+import faiss  # Library for efficient search of similar text
+import numpy as np  # Library for handling numerical data
 ```
-▶ Click **Run (▶)** to import the libraries.
 
-### 🧠 Step 4: Load a Pre-Trained RAG Model
+▶ Click **Run (▶️)**.
+
+### 🧠 Step 4: Load a Simple Question-Answering Model
+
 ```python
-# Load RAG model and retriever
-tokenizer = RagTokenizer.from_pretrained("facebook/rag-sequence-nq")
-retriever = RagRetriever.from_pretrained("facebook/rag-sequence-nq", index_name="legacy")
-model = RagSequenceForGeneration.from_pretrained("facebook/rag-sequence-nq")
+qa_pipeline = pipeline("question-answering", model="distilbert-base-uncased-distilled-squad")  # Load a lightweight model that can answer questions based on provided text
 ```
-▶ Click **Run (▶)** to load the pre-trained RAG model.
 
-### 🔍 Step 5: Prepare a Query and Retrieve Information
+▶ Click **Run (▶️)**.
+
+### 📂 Step 5: Create a Small Knowledge Base
+
 ```python
-# Define the query
-query = "What is the process of photosynthesis?"
-
-# Tokenize the query and retrieve relevant documents
-input_dict = tokenizer.prepare_seq2seq_batch(query, return_tensors="pt")
-retrieved_docs = retriever(input_dict['input_ids'], return_tensors="pt")
+documents = [
+    "🌱 Photosynthesis helps plants convert sunlight into energy, occurring in the chloroplasts where chlorophyll drives glucose production.",
+    "🌍 Paris is the capital of France, known for landmarks like the Eiffel Tower and Louvre Museum, and is a global center for culture and art.",
+    "🏯 The Great Wall of China, over 13,000 miles long, was built to protect against invasions and regulate trade along the Silk Road."
+]  # A small set of knowledge to retrieve information 
 ```
-▶ Click **Run (▶)** to retrieve documents related to the query.
 
-### 🌟 Step 6: Generate a Response Using the Retrieved Documents
+▶ Click **Run (▶️)**.
+
+### 🔍 Step 6: Implement the Retrieval System
+
 ```python
-# Generate the response based on the retrieved documents
-generated_output = model.generate(input_ids=input_dict['input_ids'], context_input_ids=retrieved_docs['context_input_ids'])
-generated_text = tokenizer.decode(generated_output[0], skip_special_tokens=True)
-print("Generated Answer:", generated_text)
+def retrieve(query):
+    model = SentenceTransformer('all-MiniLM-L6-v2')  # Load a model that can compare the meaning of different texts
+    doc_embeddings = model.encode(documents)  # Convert the knowledge base into numerical representations
+    query_embedding = model.encode([query])  # Convert the user's question into a numerical representation
+    index = faiss.IndexFlatL2(doc_embeddings.shape[1])  # Create an index for fast searching
+    index.add(doc_embeddings)  # Store document representations in the index
+    distances, indices = index.search(query_embedding, k=1)  # Find the document most similar to the query
+    return documents[indices[0][0]]  # Return the document that best matches the question
 ```
-▶ Click **Run (▶)** to generate a response based on the retrieved documents.
 
-### 📌 Expected Output:
-- The model should generate a **relevant and coherent answer** about the process of photosynthesis based on the retrieved information.
+▶ Click **Run (▶️)**.
+
+### 📂 Step 7: Retrieve Information and Generate Answers
+
+```python
+queries = [
+    "How do plants generate energy?",  # Question about photosynthesis
+    "What is the historical significance of the Great Wall of China?",  # Question about the Great Wall's importance
+    "Which city is the capital of France and why is it important?"  # Question about Paris
+]  # List of questions to test retrieval and generation
+
+for query in queries:
+    retrieved_text = retrieve(query)  # Find the most relevant document
+    answer = qa_pipeline(question=query, context=retrieved_text)  # Generate an answer based on the retrieved text
+    print(f"🔍 Query: {query}")  # Show the question
+    print(f"📜 Retrieved Document: {retrieved_text}")  # Show the retrieved document
+    print(f"✅ Generated Answer: {answer['answer']}")  # Show the answer generated by the model
+    print("-" * 80)  # Separate each answer for readability
+```
+
+▶ Click **Run (▶️)**.
 
 ---
 
-## 🎯 4. Wrap-Up & Next Steps
+## 🎯 4. Final Output and Explanation
+
+### 📌 Expected Output:
+
+```
+🔍 Query: How do plants generate energy?
+📜 Retrieved Document: 🌱 Photosynthesis helps plants convert sunlight into energy, occurring in the chloroplasts where chlorophyll drives glucose production.
+✅ Generated Answer: Photosynthesis
+--------------------------------------------------------------------------------
+🔍 Query: What is the historical significance of the Great Wall of China?
+📜 Retrieved Document: 🏯 The Great Wall of China, over 13,000 miles long, was built to protect against invasions and regulate trade along the Silk Road.
+✅ Generated Answer: 13,000 miles
+--------------------------------------------------------------------------------
+🔍 Query: Which city is the capital of France and why is it important?
+📜 Retrieved Document: 🌍 Paris is the capital of France, known for landmarks like the Eiffel Tower and Louvre Museum, and is a global center for culture and art.
+✅ Generated Answer: Paris
+--------------------------------------------------------------------------------
+```
+
+### ✅ **Key Takeaways:**
+
+- **RAG improves accuracy** by retrieving relevant information before answering.
+- **Prevents hallucination**, ensuring the model bases responses on real documents.
+- **Enhances contextual relevance** by using actual data instead of relying solely on pre-trained knowledge.
+
+This final output demonstrates how RAG helps LLMs provide more reliable and precise answers. 🚀
+
+
+
+---
+
+## 🎯 5. Wrap-Up & Next Steps
 
 🎉 Congratulations! You learned how to:
 
-✅ Use a **Large Language Model (LLM)** for text generation.  
-✅ Implement **Retrieval-Augmented Generation (RAG)** to improve text generation.  
-✅ Use **Hugging Face** for easy access to pre-trained models and retrieval systems.  
+✅ Use a **Large Language Model (LLM)** for text generation.\
+✅ Implement **Retrieval-Augmented Generation (RAG)** with **sentence-transformers and FAISS**.\
+✅ Retrieve relevant documents and generate context-aware responses.
 
-### 🌟 Next Workshop: Exploring Advanced RAG Techniques and Fine-Tuning Models! 🤖  
+### 🌟 Next Workshop: Exploring Advanced RAG Techniques and Fine-Tuning Models! 🤖
 
 Keep learning AI, and see you at the next workshop! 🚀
 
