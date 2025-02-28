@@ -156,7 +156,31 @@ This final output demonstrates how RAG helps LLMs provide more reliable and prec
 
 ---
 
-## 🎯 5. Wrap-Up & Next Steps
+## 🏆 **5. Challenge Yourself!**
+
+### 🤾‍♂️ **Challenge 1: Modify the Knowledge Base**
+📌 **Task:** Expand the knowledge base by adding **two new documents** with useful facts.
+
+💡 **Hint:** Edit the `documents = [...]` section and include new informational texts.
+
+---
+
+### 🤾‍♀️ **Challenge 2: Change the Retrieval Model**
+📌 **Task:** Modify the retrieval system to use a **different sentence transformer model**.
+
+💡 **Hint:** In `SentenceTransformer(...)`, replace `'all-MiniLM-L6-v2'` with another **Hugging Face model name** like `'paraphrase-MiniLM-L12-v2'`.
+
+---
+
+### 🤾 **Challenge 3: Modify the Query and Observe Changes**
+📌 **Task:** Change the **queries** to test different types of retrieval and generation results.
+
+💡 **Hint:** Edit the `queries = [...]` list and try new questions related to the modified knowledge base.
+
+---
+
+
+## 🎯 6. Wrap-Up & Next Steps
 
 🎉 Congratulations! You learned how to:
 
